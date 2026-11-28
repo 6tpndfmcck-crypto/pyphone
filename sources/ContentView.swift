@@ -18,12 +18,11 @@ struct PyFile: FileDocument {
     }
 }
 
-enum WorkspaceTab: Hashable { case code, console, terminal, files, agent }
+enum WorkspaceTab: Hashable { case code, console, terminal, files }
 
 struct ContentView: View {
     @StateObject private var runner = Runner()
     @StateObject private var scripts = ScriptStore()
-    @StateObject private var aster = AsterSession()
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("v2.appearance") private var appearance = "dark"
     @AppStorage("v2.fontSize") private var fontSize = 15.0
@@ -43,8 +42,6 @@ struct ContentView: View {
         VStack(spacing: 0) {
             header
             TabView(selection: $tab) {
-                AgentPane(store: scripts, runner: runner, aster: aster)
-                    .tabItem { Label("Agent", systemImage: "sparkles") }.tag(WorkspaceTab.agent)
                 editor.tabItem { Label("Code", systemImage: "chevron.left.forwardslash.chevron.right") }.tag(WorkspaceTab.code)
                 ConsolePane(runner: runner, fontSize: CGFloat(fontSize), goToError: canShowError ? goToError : nil)
                     .tabItem { Label("Console", systemImage: "terminal") }.tag(WorkspaceTab.console)
@@ -54,7 +51,9 @@ struct ContentView: View {
                             openPackages: { showPackages = true })
                     .tabItem { Label("Files", systemImage: "folder") }.tag(WorkspaceTab.files)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemGroupedBackground)).tint(.primary)
         .preferredColorScheme(appearance == "system" ? nil : (appearance == "light" ? .light : .dark))
         .sheet(isPresented: $showSettings) { SettingsPane(runner: runner) }
