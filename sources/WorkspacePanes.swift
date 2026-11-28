@@ -61,7 +61,7 @@ struct ConsolePane: View {
             if !runner.terminalActive, let prompt = runner.prompt { inputBar(prompt) }
         }
         .background(Color(.systemBackground)).clipShape(RoundedRectangle(cornerRadius: 16))
-        .padding(.horizontal, 10).padding(.bottom, 6)
+        .padding(.horizontal, 10)
         .onChange(of: runner.inputRequestID) { _ in prepareInput() }
         .onChange(of: runner.prompt) { prompt in
             if prompt != nil { prepareInput() } else { inputFocused = false }
@@ -270,7 +270,7 @@ struct ShellPane: View {
             }.padding(14)
         }
         .background(Color(.systemBackground)).clipShape(RoundedRectangle(cornerRadius: 16))
-        .padding(.horizontal, 10).padding(.bottom, 6)
+        .padding(.horizontal, 10)
     }
 
     private func recall(_ delta: Int) {
