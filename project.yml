@@ -23,9 +23,6 @@ targets:
       - framework: PygameDependencies.xcframework
         embed: true
         codeSign: true
-      - framework: llama.xcframework
-        embed: true
-        codeSign: true
     info:
       path: sources/Info.plist
       properties:
