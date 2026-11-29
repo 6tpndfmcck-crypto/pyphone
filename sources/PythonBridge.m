@@ -1,7 +1,9 @@
 #import "PythonBridge.h"
+#import "NeuralEngineBridge.h"
 #include <Python/Python.h>
 
 extern PyObject *PyInit__pyphone_pygame(void);
+extern PyObject *PyInit__pyphone_neural(void);
 
 static NSString *exceptionText(void) {
     PyObject *exc = PyErr_GetRaisedException();
@@ -110,6 +112,9 @@ static NSString *exceptionText(void) {
 
     if (PyImport_AppendInittab("_pyphone_pygame", PyInit__pyphone_pygame) == -1) {
         return @"could not register the native Pygame bridge";
+    }
+    if (PyImport_AppendInittab("_pyphone_neural", PyInit__pyphone_neural) == -1) {
+        return @"could not register the native Neural Engine bridge";
     }
     setenv("PYGAME_HIDE_SUPPORT_PROMPT", "1", 1);
 
