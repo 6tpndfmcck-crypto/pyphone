@@ -301,7 +301,7 @@ final class NeuralEngineBridge: NSObject {
                       let samples = request["samples"] as? [[String: Any]], !samples.isEmpty else {
                     return fail("train requires an updatable model and a non-empty samples list of feature dictionaries.")
                 }
-                let sourceURL = try modelURL(path)
+                let originalURL = resolve(path)\n                let sourceURL = try modelURL(path)
                 let configuration = MLModelConfiguration()
                 configuration.computeUnits = .all
                 let descriptionModel = try MLModel(contentsOf: sourceURL, configuration: configuration)
