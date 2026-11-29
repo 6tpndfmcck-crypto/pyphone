@@ -280,7 +280,9 @@ final class NeuralEngineBridge: NSObject {
                     "training": "Core ML on-device updates for models containing updatable layers.",
                     "device": UIDevice.current.model
                 ])
-            case "train_dense":\n                return try jsonData(trainDense(request))\n            case "predict":
+            case "train_dense":
+                return try jsonData(trainDense(request))
+            case "predict":
                 guard let path = request["model"] as? String,
                       let inputs = request["inputs"] as? [String: Any] else {
                     return fail("predict requires model=path and inputs={feature: value}.")
