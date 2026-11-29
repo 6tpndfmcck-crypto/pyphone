@@ -35,7 +35,7 @@ def predict(model, inputs):
     return _call("predict", model=str(model), inputs=inputs)
 
 
-def train(model, samples, *, output=None):
+def train_dense(inputs, targets, *, epochs=100, learning_rate=0.01, weights=None, bias=None, output=None):\n    """Train a single ReLU dense layer directly on the Metal GPU.\n\n    inputs and targets are rectangular 2D numeric lists. Returns trained\n    weights, bias, loss, and the Metal device name. Optionally save JSON.\n    """\n    payload = {"inputs": inputs, "targets": targets, "epochs": int(epochs),\n               "learning_rate": float(learning_rate)}\n    if weights is not None:\n        payload["weights"] = weights\n    if bias is not None:\n        payload["bias"] = bias\n    if output is not None:\n        payload["output"] = str(output)\n    return _call("train_dense", **payload)\n\n\ndef train(model, samples, *, output=None):
     """Update a Core ML model that was exported with updatable layers.
 
     samples is a list of dictionaries containing the model's training feature
@@ -49,4 +49,4 @@ def train(model, samples, *, output=None):
     return _call("train", **payload)
 
 
-__all__ = ["info", "predict", "train"]
+__all__ = ["info", "predict", "train", "train_dense"]
