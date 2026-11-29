@@ -1,5 +1,6 @@
 import Foundation
 import CoreML
+import UIKit
 
 @objc(NeuralEngineBridge)
 final class NeuralEngineBridge: NSObject {
@@ -64,7 +65,7 @@ final class NeuralEngineBridge: NSObject {
         }
         let multiArray = try MLMultiArray(shape: shape.map { NSNumber(value: $0) }, dataType: .float32)
         for (index, number) in values.enumerated() {
-            multiArray[index] = NSNumber(value: number)
+            multiArray[NSNumber(value: index)] = NSNumber(value: number)
         }
         return MLFeatureValue(multiArray: multiArray)
     }
@@ -84,7 +85,7 @@ final class NeuralEngineBridge: NSObject {
         case .string: return feature.stringValue ?? ""
         case .multiArray:
             guard let array = feature.multiArrayValue else { return NSNull() }
-            let values = (0..<array.count).map { array[$0].doubleValue }
+            let values = (0..<array.count).map { array[NSNumber(value: $0)].doubleValue }
             return ["shape": array.shape.map { $0.intValue }, "values": values]
         default: return NSNull()
         }
