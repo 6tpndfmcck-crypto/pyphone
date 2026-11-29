@@ -15,8 +15,7 @@ final class NeuralEngineBridge: NSObject {
     }
 
     private static func resolve(_ path: String) -> URL {
-        let candidate = URL(fileURLWithPath: path)
-        if candidate.isFileURL && candidate.path.hasPrefix("/") { return candidate }
+        if path.hasPrefix("/") { return URL(fileURLWithPath: path) }
         return documentsURL().appendingPathComponent("Files", isDirectory: true).appendingPathComponent(path)
     }
 
@@ -277,7 +276,7 @@ final class NeuralEngineBridge: NSObject {
                     "framework": "Core ML",
                     "compute_units": "all",
                     "inference": "Core ML selects among Apple Neural Engine, GPU, and CPU for supported operations.",
-                    "training": "Core ML on-device updates for models containing updatable layers.",
+                    "training": "Metal GPU dense-layer training plus Core ML on-device updates for updatable models.",
                     "device": UIDevice.current.model
                 ])
             case "train_dense":
