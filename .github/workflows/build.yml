@@ -283,7 +283,7 @@ jobs:
           plutil -lint "$APP_PATH/Info.plist"
           APP_VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP_PATH/Info.plist")"
           echo "Verifying PyPhone version: $APP_VERSION"
-          test "$APP_VERSION" = "2.0.0"
+          test "$APP_VERSION" = "2.1.0"
           test -f "$APP_PATH/Frameworks/SDL2.framework/SDL2" || {
             echo "SDL2.framework was not embedded in PyPhone.app"
             find "$APP_PATH/Frameworks" -maxdepth 2 -iname '*sdl*' -print
