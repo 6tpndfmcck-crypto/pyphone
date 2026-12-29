@@ -16,13 +16,15 @@ A native Python workspace for iPhone featuring **CPython 3.15**, **NumPy**, **Py
 
 ## Installation
 
+Download the unsigned `PyPhone.ipa` from [GitHub Releases](https://github.com/6tpndfmcck-crypto/pyphone/releases/latest). To try an unreleased build from GitHub Actions:
+
 1. Open [GitHub Actions](https://github.com/6tpndfmcck-crypto/pyphone/actions/workflows/build.yml).
 2. Select a successful **PyPhone iOS Build**.
 3. Download the `pyphone` artifact.
 4. Extract the archive and `PyPhone_ipa.zip` to obtain `PyPhone.ipa`.
 5. Install using SideStore, LiveContainer, or another compatible setup.
 
-The IPA is unsigned. Artifacts expire after 14 days.
+GitHub Actions artifacts expire after 14 days.
 
 **Back up your scripts and assets before reinstalling.**
 
