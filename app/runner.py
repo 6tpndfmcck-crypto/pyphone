@@ -153,11 +153,12 @@ def _install_wheel(wheel_path, installed_root):
 
 
 def _pip_install_command(code):
-    """Resolve and install a PyPI requirement without launching a shell."""
+    """Resolve and install PyPI requirements without launching a shell."""
     stripped = code.strip()
     if "\n" in stripped or "\r" in stripped:
         return False
-    if not stripped.startswith(("pip install ", "pip3 install ")):
+    command = stripped.split(None, 2)
+    if command[:2] not in (["pip", "install"], ["pip3", "install"]):
         return False
 
     try:
@@ -165,10 +166,10 @@ def _pip_install_command(code):
         from pip._vendor.packaging.requirements import Requirement
 
         parts = shlex.split(stripped)
-        if len(parts) != 3:
-            raise ValueError("Use pip install package or pip install package==version.")
-        requirement = Requirement(parts[2])
-        if requirement.url:
+        if len(parts) < 3:
+            raise ValueError("Use pip install package [package ...].")
+        requirements = [Requirement(part) for part in parts[2:]]
+        if any(requirement.url for requirement in requirements):
             raise ValueError("Install packages by their PyPI name.")
         _, _, installed = _package_folders()
         with tempfile.TemporaryDirectory(prefix=".pyphone-pip-", dir=installed) as temp:
@@ -178,7 +179,7 @@ def _pip_install_command(code):
                 "install", "--index-url", "https://pypi.org/simple",
                 "--only-binary=:all:", "--platform", "any", "--no-cache-dir",
                 "--progress-bar", "off", "--ignore-installed",
-                "--target", str(staging), str(requirement),
+                "--target", str(staging), *(str(requirement) for requirement in requirements),
             ])
             if status:
                 raise ValueError("pip could not resolve or install compatible wheels.")
@@ -189,7 +190,7 @@ def _pip_install_command(code):
             staging.rename(install_folder)
         sys.path.insert(0, str(install_folder))
         importlib.invalidate_caches()
-        print("Successfully installed", requirement, "with its dependencies.")
+        print("Successfully installed", ", ".join(map(str, requirements)), "with dependencies.")
 
     except Exception as exc:
         print("pip install failed:", str(exc))

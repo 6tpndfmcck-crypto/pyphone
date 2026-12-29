@@ -34,7 +34,7 @@ def execute(command, files, install):
         if name == "help":
             print("Commands: help, pwd, cd [path], ls [path], cat file, echo [text],")
             print("mkdir path, touch file, cp source target, mv source target, rm file,")
-            print("python [script.py | -c code], pip install package, clear")
+            print("python [script.py | -c code], pip install package [package ...], clear")
             print("Quote paths containing spaces. Python without arguments opens a REPL.")
             print("This iOS shell runs built-in commands and Python; system executables,")
             print("pipes, redirection, and shell scripts are not supported.")
@@ -67,7 +67,7 @@ def execute(command, files, install):
         elif name in ("cp", "mv") and len(values) == 2:
             source, target = (str(Path(v).expanduser()) for v in values)
             (shutil.copy2 if name == "cp" else shutil.move)(source, target)
-        elif name in ("pip", "pip3") and len(values) == 2 and values[0] == "install":
+        elif name in ("pip", "pip3") and values[:1] == ["install"]:
             install(shlex.join(args))
         elif name in ("python", "python3"):
             previous_argv, previous_path = sys.argv[:], sys.path[:]

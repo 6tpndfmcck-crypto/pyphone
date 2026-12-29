@@ -87,10 +87,10 @@ PyPhone bundles:
 | pip | 25.2 |
 | certifi | 2025.1.31 |
 
-Install additional packages through the package manager or Terminal. Both `pip install` and `pip3 install` automatically resolve compatible pure-Python dependencies from PyPI.
+Install additional packages through the package manager or Terminal. Both `pip install` and `pip3 install` automatically resolve compatible pure-Python dependencies from PyPI. You can install several packages in one command or enter a space-separated list in the package manager. Quote version ranges that contain special characters. Extras such as `"requests[socks]"` are supported when their dependencies have compatible wheels.
 
 ```bash
-pip install colorama
+pip install colorama "requests>=2,<3" packaging
 ```
 
 ### Related Projects

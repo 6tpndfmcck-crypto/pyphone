@@ -198,19 +198,19 @@ struct PackagesPane: View {
     @State private var spec = ""
     private var trimmed: String { spec.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var valid: Bool {
-        trimmed.range(of: #"^[A-Za-z0-9][A-Za-z0-9._-]*(==[A-Za-z0-9][A-Za-z0-9.!+_-]*)?$"#, options: .regularExpression) != nil
+        !trimmed.isEmpty && !trimmed.contains(where: { $0.isNewline })
     }
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("package or package==version", text: $spec)
+                    TextField("package1 package2==version", text: $spec)
                         .font(.system(.body, design: .monospaced)).textInputAutocapitalization(.never).autocorrectionDisabled()
                         .submitLabel(.go).onSubmit { if valid && runner.ready && !runner.running { install(trimmed) } }
-                    Button { install(trimmed) } label: { Label("Install package", systemImage: "arrow.down.circle") }
+                    Button { install(trimmed) } label: { Label("Install packages", systemImage: "arrow.down.circle") }
                         .disabled(!valid || !runner.ready || runner.running)
                 } header: { Text("Install from PyPI") }
-                  footer: { Text("Pure-Python wheels only. Install dependencies separately. NumPy is already included; native packages need an app build.") }
+                  footer: { Text("Compatible pure-Python dependencies install automatically. NumPy is already included; native packages need an app build.") }
                 Section("Installed packages") {
                     if runner.packages.isEmpty { Text("No package list yet.").foregroundStyle(.secondary) }
                     ForEach(runner.packages) { package in
