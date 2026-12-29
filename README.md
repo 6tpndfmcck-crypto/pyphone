@@ -87,7 +87,7 @@ PyPhone bundles:
 | pip | 25.2 |
 | certifi | 2025.1.31 |
 
-Install additional packages through the package manager or Terminal:
+Install additional packages through the package manager or Terminal. Both `pip install` and `pip3 install` automatically resolve compatible pure-Python dependencies from PyPI.
 
 ```bash
 pip install colorama
@@ -123,7 +123,7 @@ The embedded terminal supports:
 
 ```text
 pwd, cd, ls, cat, echo, mkdir,
-touch, cp, mv, rm, python, pip install
+touch, cp, mv, rm, python, pip install, pip3 install
 ```
 
 It also supports interactive Python, command history, and `python -c`.
@@ -131,7 +131,7 @@ It also supports interactive Python, command history, and `python -c`.
 ## Limitations
 
 - Compiled extensions must be bundled through an iOS-compatible build.
-- Package installation supports compatible pure-Python wheels without automatic dependency resolution.
+- PyPI installs require compatible pure-Python wheels. Native extensions must ship with PyPhone. Manually imported wheels install individually and are limited by available storage.
 - The terminal is not a full system shell.
 - Desktop OpenGL and unsupported desktop GUI frameworks are unavailable.
 - Blocking native operations may delay interruption.
@@ -143,4 +143,4 @@ PyPhone is built using SwiftUI, an Objective-C Python bridge, BeeWare's Python f
 
 GitHub Actions handles automated testing, runtime preparation, and unsigned IPA builds.
 
-See [CHANGELOG.md](CHANGELOG.md) for release history and [SDL2-iOS.md](SDL2-iOS.md) for native graphics integration and build details.
+See [GitHub Releases](https://github.com/6tpndfmcck-crypto/pyphone/releases) for release history and [SDL2-iOS.md](SDL2-iOS.md) for native graphics integration and build details.
