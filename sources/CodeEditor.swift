@@ -253,13 +253,13 @@ struct CodeEditor: UIViewRepresentable {
 
         // MARK: Syntax highlighting and line numbers
 
-        // Token colors follow the Dark+ and Light+ conventions in VS Code.
-        private static let keywordColor = syntaxColor(dark: 0x569CD6, light: 0x0000FF)
-        private static let controlColor = syntaxColor(dark: 0xC586C0, light: 0xAF00DB)
-        private static let numberColor = syntaxColor(dark: 0xB5CEA8, light: 0x098658)
-        private static let functionColor = syntaxColor(dark: 0xDCDCAA, light: 0x795E26)
-        private static let stringColor = syntaxColor(dark: 0xCE9178, light: 0xA31515)
-        private static let commentColor = syntaxColor(dark: 0x6A9955, light: 0x008000)
+        // Light colors follow VS Code Light+. Dark colors are tuned for PyPhone’s black editor.
+        private static let keywordColor = syntaxColor(dark: 0x69B7FF, light: 0x0000FF)
+        private static let controlColor = syntaxColor(dark: 0xD78CFF, light: 0xAF00DB)
+        private static let numberColor = syntaxColor(dark: 0xFFB85C, light: 0x098658)
+        private static let functionColor = syntaxColor(dark: 0x53DCCA, light: 0x795E26)
+        private static let stringColor = syntaxColor(dark: 0xFF9388, light: 0xA31515)
+        private static let commentColor = syntaxColor(dark: 0x87BD64, light: 0x008000)
 
         private static func syntaxColor(dark: UInt32, light: UInt32) -> UIColor {
             UIColor { traits in
