@@ -17,7 +17,7 @@ A native Python workspace for iPhone featuring **CPython 3.15**, **NumPy**, **Py
 ## Features
 
 - **Code Editor** — Syntax highlighting, line numbers, autocomplete suggestions, find and replace, automatic indentation, undo/redo, and autosave.
-- **Console** — Interactive input, ANSI colors, native UI controls, images, and animations.
+- **Console** — Interactive input, ANSI colors (including errors out of the box), native UI controls, images, and animations.
 - **Files** — Create, import, rename, duplicate, export, and organize Python scripts.
 - **Terminal** — Embedded shell with filesystem commands, Python execution, and an interactive interpreter.
 - **Pygame** — Native SDL2-powered games with touchscreen input, graphics, fonts, and audio.
@@ -98,6 +98,7 @@ PyPhone bundles:
 | Pygame | 2.6.1 |
 | pip | 25.2 |
 | certifi | 2025.1.31 |
+| Colorama | 0.4.6 |
 
 Install additional packages through the package manager or Terminal. Both `pip install` and `pip3 install` automatically resolve compatible pure-Python dependencies from PyPI. You can install several packages in one command or enter a space-separated list in the package manager. Quote version ranges that contain special characters. Extras such as `"requests[socks]"` are supported when their dependencies have compatible wheels.
 

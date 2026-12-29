@@ -212,7 +212,7 @@ jobs:
           "$PYTHON_BIN" -m venv .build-venv
           BUILD_PYTHON="$PWD/.build-venv/bin/python"
           mkdir -p app_packages
-          if [ ! -f app_packages/numpy/__init__.py ]; then
+          if [ ! -f app_packages/numpy/__init__.py ] || [ ! -f app_packages/colorama/__init__.py ]; then
             "$BUILD_PYTHON" -m pip install --upgrade pip
             "$BUILD_PYTHON" -m pip install -r requirements.txt \
               --target app_packages \
@@ -322,7 +322,7 @@ jobs:
           plutil -lint "$APP_PATH/Info.plist"
           APP_VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP_PATH/Info.plist")"
           echo "Verifying PyPhone version: $APP_VERSION"
-          test "$APP_VERSION" = "2.2.0"
+          test "$APP_VERSION" = "2.2.1"
           test -f "$APP_PATH/Frameworks/SDL2.framework/SDL2" || {
             echo "SDL2.framework was not embedded in PyPhone.app"
             find "$APP_PATH/Frameworks" -maxdepth 2 -iname '*sdl*' -print
@@ -331,6 +331,7 @@ jobs:
           test -f "$APP_PATH/python/lib/python3.15/encodings/__init__.py"
           test -f "$APP_PATH/python/lib/python3.15/datetime.py"
           test -f "$APP_PATH/app_packages/numpy/__init__.py"
+          test -f "$APP_PATH/app_packages/colorama/__init__.py"
           test -f "$APP_PATH/app_packages/numpy/_core/__init__.py"
           test -f "$APP_PATH/Frameworks/PygameDependencies.framework/PygameDependencies"
           test -f "$APP_PATH/app/pygame_ios.py"
@@ -413,10 +414,10 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-  release-v2-2-0:
-    name: Publish PyPhone v2.2.0
+  release-v2-2-1:
+    name: Publish PyPhone v2.2.1
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release PyPhone v2.2.0'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release PyPhone v2.2.1'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -432,14 +433,12 @@ jobs:
           unzip -o PyPhone_ipa.zip PyPhone.ipa
           sha256sum --check PyPhone_SHA256.txt
           cat > release-notes.md <<'NOTES'
-          yeah you can install more than one package now
+          yeah the error colors are back
 
-          throw a bunch of package names into pip or the package screen and it'll grab their dependencies together. version pins, ranges and extras work too. native packages like torch still need to come bundled with the app
-
-          also the build doesn't spend forever compiling xcodegen anymore
+          colorama ships with pyphone now so you dont have to pip install it yourself
 
           anyways have fun with the ipa
           NOTES
-          gh release create v2.2.0 PyPhone.ipa PyPhone_ipa.zip PyPhone_SHA256.txt \
+          gh release create v2.2.1 PyPhone.ipa PyPhone_ipa.zip PyPhone_SHA256.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title v2.2.0 --notes-file release-notes.md
+            --title v2.2.1 --notes-file release-notes.md
