@@ -4,6 +4,16 @@ A native Python workspace for iPhone featuring **CPython 3.15**, **NumPy**, **Py
 
 **Requires iOS 16 or later.** Local Python execution works offline.
 
+## Screenshots
+
+| Editor | Console | Terminal |
+| :---: | :---: | :---: |
+| ![PyPhone code editor with hello.py open](docs/screenshots/editor.png) | ![Console showing the result of hello.py](docs/screenshots/console.png) | ![Terminal running an echo command](docs/screenshots/terminal.png) |
+
+| Files | Python packages | Settings |
+| :---: | :---: | :---: |
+| ![Workspace showing saved scripts and examples](docs/screenshots/files.png) | ![Package manager showing PyPI installation and bundled packages](docs/screenshots/packages.png) | ![Appearance, Python runtime, and version settings](docs/screenshots/settings.png) |
+
 ## Features
 
 - **Code Editor** — Syntax highlighting, line numbers, autocomplete suggestions, find and replace, automatic indentation, undo/redo, and autosave.
