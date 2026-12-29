@@ -1,4 +1,4 @@
-import sys, json, traceback, threading, builtins, os, shutil, tempfile, zipfile, urllib.request, urllib.parse, shlex, ssl, difflib
+import sys, json, traceback, threading, builtins, os, shutil, tempfile, zipfile, shlex, difflib, time
 from pathlib import Path
 import importlib
 import linecache
@@ -7,18 +7,6 @@ from collections import deque
 # Load datetime on the interpreter's main thread before user code or native
 # packages (such as NumPy) request its C API from a worker thread.
 import datetime
-try:
-    import certifi
-except ImportError:
-    # Host-side smoke tests run before bundled iOS packages are on sys.path.
-    certifi = None
-
-_PYPI_SSL_CONTEXT = (
-    ssl.create_default_context(cafile=certifi.where())
-    if certifi is not None else ssl.create_default_context()
-)
-
-
 class _Out:
     MAX_PENDING = 200_000
     encoding = "utf-8"
@@ -118,8 +106,8 @@ def _install_wheel(wheel_path, installed_root):
 
     with zipfile.ZipFile(wheel_path, "r") as archive:
         entries = archive.infolist()
-        if sum(entry.file_size for entry in entries) > 50 * 1024 * 1024:
-            raise ValueError("Package expands beyond the 50 MB safety limit.")
+        if sum(entry.file_size for entry in entries) > shutil.disk_usage(installed_root).free:
+            raise ValueError("There is not enough free space to unpack this wheel.")
         # Reject native extensions and unsafe paths before writing anything.
         for entry in entries:
             path = Path(entry.filename)
@@ -165,60 +153,44 @@ def _install_wheel(wheel_path, installed_root):
 
 
 def _pip_install_command(code):
-    """Handle a standalone 'pip install ...' line in the editor without a shell."""
+    """Resolve and install a PyPI requirement without launching a shell."""
     stripped = code.strip()
-    if "\n" in stripped or "\r" in stripped or not stripped.startswith("pip install "):
+    if "\n" in stripped or "\r" in stripped:
+        return False
+    if not stripped.startswith(("pip install ", "pip3 install ")):
         return False
 
     try:
+        from pip._internal.cli.main import main as pip_main
+        from pip._vendor.packaging.requirements import Requirement
+
         parts = shlex.split(stripped)
-        if len(parts) != 3 or parts[0:2] != ["pip", "install"]:
-            print("Usage: pip install package==version")
-            return True
+        if len(parts) != 3:
+            raise ValueError("Use pip install package or pip install package==version.")
+        requirement = Requirement(parts[2])
+        if requirement.url:
+            raise ValueError("Install packages by their PyPI name.")
+        _, _, installed = _package_folders()
+        with tempfile.TemporaryDirectory(prefix=".pyphone-pip-", dir=installed) as temp:
+            staging = Path(temp) / "packages"
+            status = pip_main([
+                "--isolated", "--disable-pip-version-check", "--no-input",
+                "install", "--index-url", "https://pypi.org/simple",
+                "--only-binary=:all:", "--platform", "any", "--no-cache-dir",
+                "--progress-bar", "off", "--ignore-installed",
+                "--target", str(staging), str(requirement),
+            ])
+            if status:
+                raise ValueError("pip could not resolve or install compatible wheels.")
+            for path in staging.rglob("*"):
+                if path.suffix.lower() in {".so", ".dylib", ".dll", ".pyd", ".fwork", ".framework"}:
+                    raise ValueError("This install includes native code that must be bundled with PyPhone.")
+            install_folder = installed / f"pip-{time.time_ns():020d}"
+            staging.rename(install_folder)
+        sys.path.insert(0, str(install_folder))
+        importlib.invalidate_caches()
+        print("Successfully installed", requirement, "with its dependencies.")
 
-        spec = parts[2]
-        if "==" in spec:
-            package_name, version = spec.split("==", 1)
-            if not package_name or not version:
-                raise ValueError("Use package==version, for example pyui-toolkit==0.1.0")
-            endpoint = "https://pypi.org/pypi/" + urllib.parse.quote(package_name, safe="") + "/" + urllib.parse.quote(version, safe="") + "/json"
-        else:
-            package_name = spec
-            endpoint = "https://pypi.org/pypi/" + urllib.parse.quote(package_name, safe="") + "/json"
-
-        print("Looking up", spec, "on PyPI...")
-        request = urllib.request.Request(endpoint, headers={"User-Agent": "PyPhone-package-installer/1.0"})
-        with urllib.request.urlopen(request, timeout=20, context=_PYPI_SSL_CONTEXT) as response:
-            metadata = json.loads(response.read().decode("utf-8"))
-
-        files = metadata.get("urls", [])
-        wheel = next((item for item in files
-                      if item.get("filename", "").endswith(".whl")
-                      and item.get("filename", "").endswith("none-any.whl")
-                      and item.get("filename", "").split("-")[-3] in ("py3", "py2.py3", "py2.py3.py3")), None)
-        if wheel is None:
-            raise ValueError("PyPI has no compatible pure-Python wheel for this package. Native-code wheels and source builds aren't supported.")
-
-        incoming, archived, installed = _package_folders()
-        wheel_path = incoming / wheel["filename"]
-        print("Downloading", wheel["filename"], "...")
-        request = urllib.request.Request(wheel["url"], headers={"User-Agent": "PyPhone-package-installer/1.0"})
-        with urllib.request.urlopen(request, timeout=45, context=_PYPI_SSL_CONTEXT) as response, open(wheel_path, "wb") as output:
-            shutil.copyfileobj(response, output)
-
-        did_install = _install_wheel(wheel_path, installed)
-        archive_path = archived / wheel_path.name
-        if archive_path.exists():
-            archive_path = archived / (wheel_path.stem + "-copy" + wheel_path.suffix)
-        shutil.move(str(wheel_path), str(archive_path))
-        if did_install:
-            install_folder = installed / _wheel_install_target(wheel_path.name)
-            sys.path.insert(0, str(install_folder))
-            importlib.invalidate_caches()
-            print("Successfully installed", metadata.get("info", {}).get("name", package_name), metadata.get("info", {}).get("version", version if "version" in locals() else ""))
-        else:
-            print("Package is already installed.")
-        print("Note: this installs one pure-Python package only; dependencies must be installed separately.")
     except Exception as exc:
         print("pip install failed:", str(exc))
     return True
@@ -227,7 +199,7 @@ def _pip_install_command(code):
 def _process_dropped_packages():
     incoming, archived, installed = _package_folders()
     # Existing installs must be on sys.path before user code is executed.
-    for folder in sorted(installed.iterdir()):
+    for folder in sorted(installed.iterdir(), key=lambda path: (path.name.startswith("pip-"), path.name)):
         if folder.is_dir() and not folder.name.startswith("."):
             sys.path.insert(0, str(folder))
 

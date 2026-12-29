@@ -67,7 +67,7 @@ def execute(command, files, install):
         elif name in ("cp", "mv") and len(values) == 2:
             source, target = (str(Path(v).expanduser()) for v in values)
             (shutil.copy2 if name == "cp" else shutil.move)(source, target)
-        elif name == "pip" and len(values) == 2 and values[0] == "install":
+        elif name in ("pip", "pip3") and len(values) == 2 and values[0] == "install":
             install(shlex.join(args))
         elif name in ("python", "python3"):
             previous_argv, previous_path = sys.argv[:], sys.path[:]

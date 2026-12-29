@@ -343,9 +343,7 @@ class Regressions(unittest.TestCase):
         self.assertNotIn("Did you mean 'socre'", output)
 
     def test_multiline_code_is_not_a_pip_command(self):
-        with mock.patch.object(runner.urllib.request, "urlopen") as network:
-            self.assertFalse(runner._pip_install_command("pip install demo\nprint('hello')"))
-            network.assert_not_called()
+        self.assertFalse(runner._pip_install_command("pip install demo\nprint('hello')"))
 
     def test_consecutive_identical_prompts_have_distinct_ids(self):
         runner.run_code("a = input('Answer?')\nb = input('Answer?')\nprint(a, b)")
@@ -437,16 +435,29 @@ class Regressions(unittest.TestCase):
         runner._process_dropped_packages()
         self.assertEqual(importlib.import_module("archive_probe").VALUE, 42)
 
-    def test_oversized_wheel_rejected_before_decompression(self):
+    def test_installs_wheel_larger_than_old_limit(self):
         incoming, _, installed = runner._package_folders()
         path = incoming / "large-1.0-py3-none-any.whl"
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as wheel:
+            wheel.writestr("large-1.0.dist-info/WHEEL", "Wheel-Version: 1.0\n")
+            with wheel.open("large.bin", "w") as payload:
+                for _ in range(51):
+                    payload.write(bytes(1024 * 1024))
+        self.assertTrue(runner._install_wheel(path, installed))
+        self.assertEqual((installed / "large-1.0" / "large.bin").stat().st_size, 51 * 1024 * 1024)
+
+    def test_wheel_exceeding_free_space_rejected_before_decompression(self):
+        incoming, _, installed = runner._package_folders()
+        path = incoming / "no_space-1.0-py3-none-any.whl"
         info = zipfile.ZipInfo("large.py")
         info.file_size = 51 * 1024 * 1024
-        with mock.patch.object(runner.zipfile, "ZipFile") as archive:
+        with mock.patch.object(runner.zipfile, "ZipFile") as archive, \
+                mock.patch.object(runner.shutil, "disk_usage") as disk_usage:
+            disk_usage.return_value.free = 50 * 1024 * 1024
             opened = archive.return_value.__enter__.return_value
             opened.infolist.return_value = [info]
             opened.testzip.return_value = None
-            with self.assertRaisesRegex(ValueError, "50 MB"):
+            with self.assertRaisesRegex(ValueError, "not enough free space"):
                 runner._install_wheel(path, installed)
             opened.testzip.assert_not_called()
 

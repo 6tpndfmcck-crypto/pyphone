@@ -191,10 +191,14 @@ jobs:
           fi
           test -f app_packages/numpy/__init__.py
 
-          # Host runtime tests run once in quality.yml.
-          test -f app_packages/numpy/__init__.py
           find app_packages/numpy -type f -name '*.so' -print -quit | grep -q .
           echo "NumPy package checks passed."
+
+      - name: Test Python runtime
+        run: |
+          .build-venv/bin/python -m pip install numpy
+          .build-venv/bin/python scripts/test_contracts.py
+          .build-venv/bin/python scripts/test_runtime.py
 
       - name: Build native Pygame against the embedded SDL2
         run: |
@@ -340,6 +344,7 @@ jobs:
           from pathlib import Path
           ipa = Path("PyPhone.ipa")
           with zipfile.ZipFile(ipa) as packaged:
+              assert packaged.testzip() is None, "IPA CRC verification failed"
           archive = Path("PyPhone_ipa.zip")
           original_hash = hashlib.sha256(ipa.read_bytes()).hexdigest()
           with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED) as zf:
@@ -352,12 +357,12 @@ jobs:
           print("Outer ZIP verified; embedded IPA matches byte-for-byte.")
           PY
           unzip -tq PyPhone.ipa
-          unzip -Z1 PyPhone.ipa | grep -Fxq "Payload/PyPhone.app/Info.plist"
+          unzip -Z1 PyPhone.ipa | grep -Fx "Payload/PyPhone.app/Info.plist" > /dev/null
           unzip -tq PyPhone_ipa.zip
-          unzip -Z1 PyPhone_ipa.zip | grep -Fxq "PyPhone.ipa"
+          unzip -Z1 PyPhone_ipa.zip | grep -Fx "PyPhone.ipa" > /dev/null
           unzip -p PyPhone_ipa.zip PyPhone.ipa > "$RUNNER_TEMP/PyPhone_check.ipa"
           unzip -tq "$RUNNER_TEMP/PyPhone_check.ipa"
-          unzip -Z1 "$RUNNER_TEMP/PyPhone_check.ipa" | grep -Fxq "Payload/PyPhone.app/Info.plist"
+          unzip -Z1 "$RUNNER_TEMP/PyPhone_check.ipa" | grep -Fx "Payload/PyPhone.app/Info.plist" > /dev/null
           shasum -a 256 PyPhone.ipa PyPhone_ipa.zip > PyPhone_SHA256.txt
           ls -lh PyPhone.ipa PyPhone_ipa.zip PyPhone_SHA256.txt
 
@@ -372,3 +377,32 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+
+  release-v2-1-0:
+    name: Publish PyPhone v2.1.0
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Fix PyPhone build and release v2.1.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pyphone
+      - name: Publish the verified IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          unzip -o PyPhone_ipa.zip PyPhone.ipa
+          sha256sum --check PyPhone_SHA256.txt
+          cat > release-notes.md <<'NOTES'
+          yeah the build was busted so i fixed it
+
+          pip install and pip3 install can grab dependencies now and big pure python packages actually get to install. native stuff still has to come bundled with the app
+
+          anyways have fun with the ipa
+          NOTES
+          gh release create v2.1.0 PyPhone.ipa PyPhone_ipa.zip PyPhone_SHA256.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title v2.1.0 --notes-file release-notes.md

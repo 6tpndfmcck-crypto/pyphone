@@ -65,7 +65,7 @@ final class NeuralEngineBridge: NSObject {
         }
         let multiArray = try MLMultiArray(shape: shape.map { NSNumber(value: $0) }, dataType: .float32)
         for (index, number) in values.enumerated() {
-            multiArray[NSNumber(value: index)] = NSNumber(value: number)
+            multiArray[index] = NSNumber(value: number)
         }
         return MLFeatureValue(multiArray: multiArray)
     }
@@ -85,7 +85,7 @@ final class NeuralEngineBridge: NSObject {
         case .string: return feature.stringValue ?? ""
         case .multiArray:
             guard let array = feature.multiArrayValue else { return NSNull() }
-            let values = (0..<array.count).map { array[NSNumber(value: $0)].doubleValue }
+            let values = (0..<array.count).map { array[$0].doubleValue }
             return ["shape": array.shape.map { $0.intValue }, "values": values]
         default: return NSNull()
         }
@@ -183,9 +183,9 @@ final class NeuralEngineBridge: NSObject {
         }
         let xBuffer = try makeBuffer(device, values: x)
         let yBuffer = try makeBuffer(device, values: y)
-        guard let weightBuffer = makeBuffer(device, values: weights),
-              let biasBuffer = makeBuffer(device, values: bias),
-              let gradientBuffer = device.makeBuffer(length: (weights.count + bias.count) * MemoryLayout<Float>.stride, options: .storageModeShared) else {
+        let weightBuffer = try makeBuffer(device, values: weights)
+        let biasBuffer = try makeBuffer(device, values: bias)
+        guard let gradientBuffer = device.makeBuffer(length: (weights.count + bias.count) * MemoryLayout<Float>.stride, options: .storageModeShared) else {
             throw NSError(domain: "PyPhoneNeural", code: 26, userInfo: [NSLocalizedDescriptionKey: "Metal could not allocate training buffers."])
         }
         var parameters = MetalTrainingParams(samples: UInt32(rows.count), inputSize: UInt32(inputSize), outputSize: UInt32(outputSize), learningRate: learningRate)
@@ -256,13 +256,14 @@ final class NeuralEngineBridge: NSObject {
 
     private static func makeBuffer(_ device: MTLDevice, values: [Float]) throws -> MTLBuffer {
         guard let buffer = values.withUnsafeBufferPointer({ pointer in
-            pointer.baseAddress.map { device.makeBuffer(bytes: $0, length: values.count * MemoryLayout<Float>.stride, options: .storageModeShared) }
+            pointer.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: values.count * MemoryLayout<Float>.stride, options: .storageModeShared) }
         }) else {
             throw NSError(domain: "PyPhoneNeural", code: 31, userInfo: [NSLocalizedDescriptionKey: "Metal could not allocate a tensor buffer."])
         }
         return buffer
     }
-\n    @objc(handleAction:payload:)
+
+    @objc(handleAction:payload:)
     static func handleAction(_ action: String, payload: String) -> String {
         do {
             guard let data = payload.data(using: .utf8),
@@ -302,7 +303,8 @@ final class NeuralEngineBridge: NSObject {
                       let samples = request["samples"] as? [[String: Any]], !samples.isEmpty else {
                     return fail("train requires an updatable model and a non-empty samples list of feature dictionaries.")
                 }
-                let originalURL = resolve(path)\n                let sourceURL = try modelURL(path)
+                let originalURL = resolve(path)
+                let sourceURL = try modelURL(path)
                 let configuration = MLModelConfiguration()
                 configuration.computeUnits = .all
                 let descriptionModel = try MLModel(contentsOf: sourceURL, configuration: configuration)
