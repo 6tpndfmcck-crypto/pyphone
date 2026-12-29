@@ -141,6 +141,6 @@ It also supports interactive Python, command history, and `python -c`.
 
 PyPhone is built using SwiftUI, an Objective-C Python bridge, BeeWare's Python framework, SDL2, and XcodeGen.
 
-GitHub Actions handles automated testing, runtime preparation, and unsigned IPA builds.
+GitHub Actions handles automated testing, runtime preparation, and unsigned IPA builds. The IPA workflow runs automatically for changes to app files, build inputs, and the tests it runs. README-only changes skip this workflow. You can also start a build manually from the Actions tab.
 
 See [GitHub Releases](https://github.com/6tpndfmcck-crypto/pyphone/releases) for release history and [SDL2-iOS.md](SDL2-iOS.md) for native graphics integration and build details.
