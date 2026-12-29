@@ -119,11 +119,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
-          else
-            echo "Using preinstalled xcodegen"
-          fi
+          # Homebrew builds XcodeGen from source on Intel runners.
+          XCODEGEN_VERSION=2.49.1
+          XCODEGEN_SHA256=85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+          XCODEGEN_DIR="$(mktemp -d "$RUNNER_TEMP/pyphone-xcodegen.XXXXXX")"
+          curl --fail --location --retry 3 --connect-timeout 20 \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip" \
+            --output "$XCODEGEN_DIR/xcodegen.zip"
+          printf '%s  %s\n' "$XCODEGEN_SHA256" "$XCODEGEN_DIR/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$XCODEGEN_DIR/xcodegen.zip" -d "$XCODEGEN_DIR"
+          test -d "$XCODEGEN_DIR/xcodegen/share/xcodegen/SettingPresets"
+          "$XCODEGEN_DIR/xcodegen/bin/xcodegen" --version
+          echo "$XCODEGEN_DIR/xcodegen/bin" >> "$GITHUB_PATH"
           if ! command -v cmake >/dev/null 2>&1; then brew install cmake; fi
           # Native module caches and venvs must not cross SDK, runner-image,
           # Python installation, or architecture changes.
