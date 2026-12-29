@@ -16,7 +16,7 @@ A native Python workspace for iPhone featuring **CPython 3.15**, **NumPy**, **Py
 
 ## Features
 
-- **Code Editor** — distinct Python syntax palettes for light and dark appearance, line numbers, autocomplete suggestions, find and replace, automatic indentation, undo/redo, and autosave.
+- **Code Editor** — High-contrast Python syntax colors in dark mode and a separate light palette, line numbers, autocomplete suggestions, find and replace, automatic indentation, undo/redo, and autosave.
 - **Console** — Interactive input, ANSI colors (including errors out of the box), native UI controls, images, and animations.
 - **Files** — Create, import, rename, duplicate, export, and organize Python scripts.
 - **Terminal** — Embedded shell with filesystem commands, Python execution, and an interactive interpreter.

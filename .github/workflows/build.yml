@@ -322,7 +322,7 @@ jobs:
           plutil -lint "$APP_PATH/Info.plist"
           APP_VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP_PATH/Info.plist")"
           echo "Verifying PyPhone version: $APP_VERSION"
-          test "$APP_VERSION" = "2.2.2"
+          test "$APP_VERSION" = "2.2.3"
           test -f "$APP_PATH/Frameworks/SDL2.framework/SDL2" || {
             echo "SDL2.framework was not embedded in PyPhone.app"
             find "$APP_PATH/Frameworks" -maxdepth 2 -iname '*sdl*' -print
@@ -414,10 +414,10 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-  release-v2-2-2:
-    name: Publish PyPhone v2.2.2
+  release-v2-2-3:
+    name: Publish PyPhone v2.2.3
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release PyPhone v2.2.2'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release PyPhone v2.2.3'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -433,12 +433,12 @@ jobs:
           unzip -o PyPhone_ipa.zip PyPhone.ipa
           sha256sum --check PyPhone_SHA256.txt
           cat > release-notes.md <<'NOTES'
-          yeah the editor colors looked kinda rough
+          yeah the dark mode colors looked kinda washed out
 
-          gave the python highlighting vscode colors for light and dark mode and made function calls easier to spot
+          the editor colors are brighter now. calls are turquoise, numbers are amber and strings are coral. light mode stays the same
 
           anyways have fun with the ipa
           NOTES
-          gh release create v2.2.2 PyPhone.ipa PyPhone_ipa.zip PyPhone_SHA256.txt \
+          gh release create v2.2.3 PyPhone.ipa PyPhone_ipa.zip PyPhone_SHA256.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title v2.2.2 --notes-file release-notes.md
+            --title v2.2.3 --notes-file release-notes.md
