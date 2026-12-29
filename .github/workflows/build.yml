@@ -3,7 +3,35 @@ name: PyPhone iOS Build
 on:
   push:
     branches: [main]
+    paths:
+      - '.github/workflows/build.yml'
+      - 'app/**'
+      - 'app_packages/**'
+      - 'sources/**'
+      - 'project.yml'
+      - 'requirements.txt'
+      - 'icon.png'
+      - 'scripts/install_python.sh'
+      - 'scripts/build_sdl2_xcframework.sh'
+      - 'scripts/build_pygame_ios.py'
+      - 'scripts/pygame/**'
+      - 'scripts/test_contracts.py'
+      - 'scripts/test_runtime.py'
   pull_request:
+    paths:
+      - '.github/workflows/build.yml'
+      - 'app/**'
+      - 'app_packages/**'
+      - 'sources/**'
+      - 'project.yml'
+      - 'requirements.txt'
+      - 'icon.png'
+      - 'scripts/install_python.sh'
+      - 'scripts/build_sdl2_xcframework.sh'
+      - 'scripts/build_pygame_ios.py'
+      - 'scripts/pygame/**'
+      - 'scripts/test_contracts.py'
+      - 'scripts/test_runtime.py'
   workflow_dispatch:
 
 permissions:
