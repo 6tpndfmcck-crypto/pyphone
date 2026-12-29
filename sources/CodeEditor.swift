@@ -253,6 +253,23 @@ struct CodeEditor: UIViewRepresentable {
 
         // MARK: Syntax highlighting and line numbers
 
+        // Token colors follow the Dark+ and Light+ conventions in VS Code.
+        private static let keywordColor = syntaxColor(dark: 0x569CD6, light: 0x0000FF)
+        private static let controlColor = syntaxColor(dark: 0xC586C0, light: 0xAF00DB)
+        private static let numberColor = syntaxColor(dark: 0xB5CEA8, light: 0x098658)
+        private static let functionColor = syntaxColor(dark: 0xDCDCAA, light: 0x795E26)
+        private static let stringColor = syntaxColor(dark: 0xCE9178, light: 0xA31515)
+        private static let commentColor = syntaxColor(dark: 0x6A9955, light: 0x008000)
+
+        private static func syntaxColor(dark: UInt32, light: UInt32) -> UIColor {
+            UIColor { traits in
+                let rgb = traits.userInterfaceStyle == .dark ? dark : light
+                return UIColor(red: CGFloat((rgb >> 16) & 0xff) / 255,
+                               green: CGFloat((rgb >> 8) & 0xff) / 255,
+                               blue: CGFloat(rgb & 0xff) / 255, alpha: 1)
+            }
+        }
+
         func updateLineNumbers() {
             guard let gutter = gutter else { return }
             gutter.updateLines()
@@ -284,17 +301,18 @@ struct CodeEditor: UIViewRepresentable {
                 }
             }
 
-            // Apply code colors first; lexical strings/comments take precedence.
-            paint("\\b(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|match|nonlocal|not|or|pass|raise|return|try|while|with|yield)\\b", .systemPurple)
-            paint("\\b[0-9]+(?:\\.[0-9]+)?\\b", .systemOrange)
-            paint("\\b(print|input|len|range|int|float|str|bool|list|dict|set|tuple|sum|min|max|round|abs|enumerate|zip|open|super|type|isinstance)\\b(?=\\s*\\()", .systemBlue)
+            // Paint calls first so a keyword like `if` keeps its own color before a parenthesis.
+            paint(#"\b[^\W\d]\w*(?=[^\S\r\n]*\()"#, Self.functionColor)
+            paint(#"\b(False|None|True|and|as|async|await|class|def|global|in|is|lambda|nonlocal|not|or)\b"#, Self.keywordColor)
+            paint(#"\b(assert|break|continue|del|elif|else|except|finally|for|from|if|import|pass|raise|return|try|while|with|yield)\b"#, Self.controlColor)
+            paint(#"\b[0-9]+(?:\.[0-9]+)?\b"#, Self.numberColor)
             // One combined scan keeps # inside strings and quotes inside comments
             // from being mistaken for separate tokens. Include multiline strings.
             let literals = #"(?:[rRuUbBfF]{0,2})?(?:\"\"\"[\s\S]*?(?:\"\"\"|\z)|\'\'\'[\s\S]*?(?:\'\'\'|\z)|\"(?:\\.|[^\"\\\r\n])*(?:\"|$)|'(?:\\.|[^'\\\r\n])*(?:'|$))|#[^\r\n]*"#
             if let regex = try? NSRegularExpression(pattern: literals, options: [.anchorsMatchLines]) {
                 for match in regex.matches(in: source, range: full) {
                     let token = ns.substring(with: match.range)
-                    let color = token.hasPrefix("#") ? UIColor.systemGreen : UIColor.systemRed
+                    let color = token.hasPrefix("#") ? Self.commentColor : Self.stringColor
                     highlighted.addAttribute(.foregroundColor, value: color, range: match.range)
                 }
             }
